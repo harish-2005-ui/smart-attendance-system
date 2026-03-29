@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records | Staff</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="dashboard-container glass-panel">
+        <div class="top-bar">
+            <div>
+                <h2 style="text-align: left;">Attendance Records</h2>
+                <p class="subtitle" style="text-align: left; margin-bottom: 0;">View all scanned attendances.</p>
+            </div>
+            <div>
+                <button class="btn btn-success" style="width: auto; margin-right: 10px;" onclick="exportCSV()">Export CSV</button>
+                <button class="btn btn-secondary" style="width: auto;" onclick="window.location.href='dashboard-staff.html'">Back</button>
+            </div>
+        </div>
+
+        <div id="alertBox" class="alert hidden"></div>
+
+        <div class="table-container">
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Reg. No</th>
+                        <th>Status</th>
+                        <th>Distance</th>
+                        <th>Scan Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr><td colspan="5" class="text-center">Loading records...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

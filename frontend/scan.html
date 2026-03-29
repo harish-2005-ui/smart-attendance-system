@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance | Smart Attendance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="glass-panel" style="max-width: 500px;">
+        <h2>Mark Attendance</h2>
+        <p class="subtitle" id="scanSubtitle">We need your location to verify your presence in class.</p>
+        
+        <div id="alertBox" class="alert hidden"></div>
+
+        <div id="locationStatus" class="text-center mt-1 mb-1">
+            <p>Fetching location...</p>
+            <div class="spinner mt-1"></div>
+        </div>
+
+        <button class="btn btn-success hidden" id="markAttendanceBtn" onclick="markAttendance()">Confirm Attendance</button>
+        <button class="btn btn-secondary mt-1 hidden" id="loginRedirectBtn" onclick="window.location.href='index.html'">Login First</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

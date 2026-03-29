@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professor Dashboard — QR Attendance</title>
+    <meta name="description" content="Professor dashboard for QR geofencing attendance system">
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="main-container glass-panel" id="app">
+
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <a href="/" class="back-btn" id="back-link">← Back</a>
+            <span class="live-badge" style="display:none;" id="live-indicator">
+                <span class="live-dot"></span> LIVE
+            </span>
+        </div>
+
+        <!-- ═══════ STATE 1: Setup Form ═══════ -->
+        <div id="view-setup" class="dashboard-view active">
+            <h1 class="gradient-text">Start Session</h1>
+            <p class="subtitle">Fill in session details to generate the QR code</p>
+
+            <form id="session-form" autocomplete="off">
+                <!-- Professor Name -->
+                <div class="form-field">
+                    <label for="prof-name">Professor Name</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="prof-name" list="staff-list" placeholder="Select or type name" required>
+                        <datalist id="staff-list"></datalist>
+                    </div>
+                </div>
+
+                <!-- Subject (filtered by selected faculty) -->
+                <div class="form-field">
+                    <label for="prof-subject">Subject</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📘</span>
+                        <select id="prof-subject" required>
+                            <option value="" disabled selected>Choose subject</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Period -->
+                <div class="form-field">
+                    <label for="prof-period">Period</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🕐</span>
+                        <select id="prof-period" required>
+                            <option value="" disabled selected>Choose period</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="location-display" class="location-chip" style="display:none;">
+                    <span class="loc-icon">📍</span>
+                    <span id="loc-text"></span>
+                </div>
+
+                <p id="error-msg" class="error-text" style="display:none;"></p>
+
+                <button type="submit" id="btn-start" class="btn-primary">
+                    <span id="btn-text">Start Session</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ═══════ STATE 2: Live Dashboard ═══════ -->
+        <div id="view-live" class="dashboard-view">
+
+            <!-- Session Info Bar -->
+            <div class="session-info-bar">
+                <div class="session-meta">
+                    <span class="meta-item" id="meta-prof">—</span>
+                    <span class="meta-divider">·</span>
+                    <span class="meta-item" id="meta-subject">—</span>
+                    <span class="meta-divider">·</span>
+                    <span class="meta-item" id="meta-period">—</span>
+                </div>
+            </div>
+
+            <!-- QR Code Area -->
+            <div id="qr-area">
+                <div id="qrcode"></div>
+                <p class="qr-hint">Students scan this QR to mark attendance</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-pill stat-present">
+                    <span class="stat-label">Present</span>
+                    <span class="stat-value" id="stat-present">0</span>
+                </div>
+                <div class="stat-pill stat-cheater">
+                    <span class="stat-label">Flagged</span>
+                    <span class="stat-value" id="stat-cheaters">0</span>
+                </div>
+                <div class="stat-pill stat-radius">
+                    <span class="stat-label">Radius</span>
+                    <span class="stat-value">20m</span>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="present">
+                    <span class="tab-icon">✅</span> Present
+                </button>
+                <button class="tab-btn" data-tab="cheaters">
+                    <span class="tab-icon">🚩</span> Flagged
+                </button>
+            </div>
+
+            <!-- Present List -->
+            <div class="tab-content active" id="tab-present">
+                <div class="list-container">
+                    <div class="list-header">
+                        <div>Name</div>
+                        <div>Distance</div>
+                        <div>Time</div>
+                    </div>
+                    <div id="student-list" class="list-body">
+                        <div class="list-empty">No students yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheaters List -->
+            <div class="tab-content" id="tab-cheaters">
+                <div class="list-container cheater-list">
+                    <div class="list-header">
+                        <div>Name</div>
+                        <div>Distance</div>
+                        <div>Time</div>
+                    </div>
+                    <div id="cheater-list" class="list-body">
+                        <div class="list-empty">No flagged students</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- End Session -->
+            <button id="btn-end-session" class="btn-danger">
+                End Session
+            </button>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="/js/timetable-data.js"></script>
+    <script src="/js/professor.js"></script>
+</body>
+</html>

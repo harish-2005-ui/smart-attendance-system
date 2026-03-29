@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | Smart Attendance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="dashboard-container glass-panel">
+        <div class="top-bar">
+            <div>
+                <h2 style="text-align: left;">Staff Dashboard</h2>
+                <p class="subtitle" style="text-align: left; margin-bottom: 0;" id="welcomeMsg">Welcome, Staff</p>
+            </div>
+            <div>
+                <button class="btn btn-secondary" style="width: auto; margin-right: 10px;" onclick="window.location.href='records.html'">View Records</button>
+                <button class="btn btn-secondary" style="width: auto;" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="alertBox" class="alert hidden"></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Generate QR Section -->
+            <div class="glass-panel" style="padding: 1.5rem; width: 100%; border: 1px solid rgba(255,255,255,0.05);">
+                <h3>Generate Session (QR)</h3>
+                <p class="subtitle" style="margin-bottom: 1rem;">Create a 5-min attendance session anchored to your current location.</p>
+                <button class="btn" id="generateSessionBtn">Capture Location & Generate</button>
+                <div id="qrLoading" class="hidden text-center mt-1"><div class="spinner"></div></div>
+            </div>
+
+            <!-- Active Session Display -->
+            <div class="glass-panel text-center" style="padding: 1.5rem; width: 100%; border: 1px solid rgba(255,255,255,0.05);">
+                <h3>Active QR Code</h3>
+                <div id="qrDisplay" class="hidden">
+                    <img id="qrImg" src="" alt="QR Code">
+                </div>
+                <p id="qrExpiryText" class="subtitle hidden" style="margin-top: 1rem;">Expires in: <span id="timer" style="color: var(--accent-color); font-weight: bold;">--:--</span></p>
+                <p id="noSessionText" class="subtitle" style="margin-top: 2rem;">No active session.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

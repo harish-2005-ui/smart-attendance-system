@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance — QR Attendance</title>
+    <meta name="description" content="Student attendance verification page">
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="main-container glass-panel">
+        <div class="top-nav">
+            <a href="/" class="back-btn">← Back</a>
+        </div>
+
+        <h1 class="gradient-text">Mark Attendance</h1>
+        <p class="subtitle" id="status-msg">Enter your name and verify your location</p>
+
+        <!-- Scan Form -->
+        <div id="scan-form">
+            <div class="input-group">
+                <label for="student-name">Full Name</label>
+                <input type="text" id="student-name" placeholder="Enter your full name" required>
+            </div>
+
+            <button id="btn-verify" class="btn-primary" style="width: 100%;">
+                <span id="btn-text">Verify Location</span>
+            </button>
+            <p id="error-msg" class="error-text" style="display:none; margin-top: 1rem;"></p>
+        </div>
+
+        <!-- Result View -->
+        <div id="result-view" class="dashboard-view">
+            <div id="result-icon" style="font-size: 3.5rem; margin-bottom: 0.8rem;">📍</div>
+            <h2 id="result-title" style="margin-bottom: 1rem;">Verifying…</h2>
+
+            <div id="result-status-badge" style="margin-bottom: 1rem;"></div>
+
+            <div class="result-card">
+                <div class="detail-row">
+                    <span class="detail-label">Your Location</span>
+                    <span class="detail-value" id="loc-student">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Professor Location</span>
+                    <span class="detail-value" id="loc-prof">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Distance</span>
+                    <span class="detail-value" id="loc-distance">—</span>
+                </div>
+            </div>
+
+            <p style="margin-top: 1.2rem; color: var(--text-dim); font-size: 0.82rem;">
+                You must be within 20 meters of the professor.
+            </p>
+        </div>
+
+        <!-- Session Ended View -->
+        <div id="session-ended-view" class="dashboard-view">
+            <div class="session-ended-overlay">
+                <div class="ended-icon">🔒</div>
+                <h2>Session Has Ended</h2>
+                <p>The professor has closed this attendance session.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/student.js"></script>
+</body>
+</html>

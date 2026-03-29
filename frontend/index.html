@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance | Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="glass-panel" id="authPanel">
+        <h2 id="formTitle">Welcome Back</h2>
+        <p class="subtitle" id="formSubtitle">Login to access the Smart Attendance System</p>
+        
+        <div id="alertBox" class="alert hidden"></div>
+
+        <form id="authForm">
+            <div id="registerFields" class="hidden">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="eg. John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role">
+                        <option value="student">Student</option>
+                        <option value="staff">Staff/Admin</option>
+                    </select>
+                </div>
+                <div class="form-group" id="regNoField">
+                    <label for="registerNumber">Register Number</label>
+                    <input type="text" id="registerNumber" placeholder="eg. CS001">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">Login</button>
+        </form>
+
+        <div class="auth-switch">
+            <span id="switchText">Don't have an account? </span>
+            <a onclick="toggleAuthMode()" id="switchBtn">Register</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
