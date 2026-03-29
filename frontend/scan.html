@@ -8,19 +8,30 @@
 </head>
 <body>
 
-    <div class="glass-panel" style="max-width: 500px;">
-        <h2>Mark Attendance</h2>
-        <p class="subtitle" id="scanSubtitle">We need your location to verify your presence in class.</p>
+    <div class="glass-panel" style="max-width: 500px;" id="scanPanel">
+        <h2>Student Check-In</h2>
+        <p class="subtitle" id="scanSubtitle">Enter your Roll Number to continue.</p>
         
         <div id="alertBox" class="alert hidden"></div>
 
-        <div id="locationStatus" class="text-center mt-1 mb-1">
-            <p>Fetching location...</p>
-            <div class="spinner mt-1"></div>
+        <!-- Step 1: Roll Number Entry -->
+        <div id="rollNumberSection">
+            <div class="form-group">
+                <input type="text" id="rollNumberInput" placeholder="Enter Registration / Roll Number (e.g. 22P634)" style="text-transform: uppercase;">
+            </div>
+            <button class="btn btn-primary" onclick="verifyStudent()">Verify & Continue</button>
         </div>
 
-        <button class="btn btn-success hidden" id="markAttendanceBtn" onclick="markAttendance()">Confirm Attendance</button>
-        <button class="btn btn-secondary mt-1 hidden" id="loginRedirectBtn" onclick="window.location.href='index.html'">Login First</button>
+        <!-- Step 2: Location Access & Confirim -->
+        <div id="locationSection" class="hidden">
+            <h3 id="studentGreeting" style="margin-bottom: 1rem; color: var(--accent-color);"></h3>
+            <p class="subtitle">Fetching GPS location for class verification...</p>
+            <div id="locationStatus" class="text-center mt-1 mb-1">
+                <div class="spinner mt-1"></div>
+            </div>
+            <button class="btn btn-success hidden" id="markAttendanceBtn" onclick="markAttendance()">Confirm Attendance</button>
+        </div>
+
     </div>
 
     <script src="script.js"></script>

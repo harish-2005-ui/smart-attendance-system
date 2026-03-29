@@ -4,6 +4,7 @@ const Attendance = require('../models/Attendance');
 const Session = require('../models/Session');
 const { protect, staffOnly } = require('../middleware/authMiddleware');
 const calculateDistance = require('../utils/haversine');
+const StudentList = require('../models/StudentList');
 
 // POST /api/attendance/mark
 // Private (Student only)
@@ -34,15 +35,16 @@ router.post('/mark', protect, async (req, res) => {
         );
 
         let status = 'Present';
-        if (distance > 20) {
+        if (distance > 20) { // strict 20m as requested previously securely
             status = 'Invalid Location';
             return res.status(400).json({ message: `You are too far from the classroom (${Math.round(distance)}m). Distance must be <= 20m.` });
         }
 
-        // Create Attendance Entry (relies on MongoDB unique index to prevent duplicates)
+        // Create Attendance Entry
         try {
             const attendance = await Attendance.create({
-                studentId: req.user.id,
+                rollNumber: req.user.rollNumber,
+                name: req.user.name,
                 sessionId: session._id,
                 studentLocation: { lat, lng },
                 distance: distance,
@@ -67,7 +69,6 @@ router.post('/mark', protect, async (req, res) => {
 router.get('/records', protect, staffOnly, async (req, res) => {
     try {
         const records = await Attendance.find()
-            .populate('studentId', 'name registerNumber email')
             .populate('sessionId', 'createdAt expiryTime')
             .sort({ createdAt: -1 });
         res.json(records);
@@ -81,26 +82,48 @@ router.get('/records', protect, staffOnly, async (req, res) => {
 // Private (Staff only)
 router.get('/export', protect, staffOnly, async (req, res) => {
     try {
-        const records = await Attendance.find()
-            .populate('studentId', 'name registerNumber email')
-            .populate('sessionId', 'createdAt');
-            
-        // Construct CSV
-        let csvContent = "Student Name,Register Number,Email,Status,Distance (m),Session Date,Marked At\n";
+        const { sessionId } = req.query;
+        let session;
+        if (sessionId) {
+            session = await Session.findById(sessionId);
+        } else {
+            session = await Session.findOne().sort({ createdAt: -1 }); // getting latest
+        }
         
-        records.forEach(record => {
-            const studentName = record.studentId ? record.studentId.name : 'Unknown';
-            const regNo = record.studentId ? record.studentId.registerNumber : 'Unknown';
-            const email = record.studentId ? record.studentId.email : 'Unknown';
-            const sessionDate = record.sessionId ? new Date(record.sessionId.createdAt).toLocaleString() : 'Unknown';
-            const markedAt = new Date(record.createdAt).toLocaleString();
+        if (!session) return res.status(404).json({ message: 'No session found to export' });
+
+        const allStudents = await StudentList.find().sort({ rollNumber: 1 });
+        const attendanceRecords = await Attendance.find({ sessionId: session._id });
+
+        // Map for quick lookup
+        const attMap = {};
+        attendanceRecords.forEach(r => attMap[r.rollNumber] = r);
+
+        const sessionDate = new Date(session.createdAt).toLocaleDateString();
+        const sessionTime = new Date(session.createdAt).toLocaleTimeString();
+        
+        // Single sheet detailing Date, Time, and Status for everyone
+        let csvContent = `Class Attendance Report\nDate:,${sessionDate}\nTime:,${sessionTime}\n\n`;
+        csvContent += "Roll Number,Student Name,Status,Distance (m),Scanned At\n";
+        
+        allStudents.forEach(student => {
+            const record = attMap[student.rollNumber];
+            let status = 'Absent';
+            let distance = 'N/A';
+            let scannedAt = 'N/A';
             
-            // Escape quotes around fields
-            csvContent += `"${studentName}","${regNo}","${email}","${record.status}","${Math.round(record.distance)}","${sessionDate}","${markedAt}"\n`;
+            if (record) {
+                // If they created a record but failed the distance, it stays Invalid Location (Flagged)
+                status = record.status; 
+                distance = record.distance != null ? Math.round(record.distance) : 'N/A';
+                scannedAt = new Date(record.createdAt).toLocaleTimeString();
+            }
+
+            csvContent += `"${student.rollNumber}","${student.name}","${status}","${distance}","${scannedAt}"\n`;
         });
         
         res.header('Content-Type', 'text/csv');
-        res.attachment('attendance_records.csv');
+        res.attachment(`Attendance_${sessionDate.replace(/\//g, '-')}.csv`);
         return res.send(csvContent);
         
     } catch (error) {

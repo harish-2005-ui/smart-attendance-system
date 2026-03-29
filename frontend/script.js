@@ -29,22 +29,20 @@ function logout() {
 
 function redirectIfAuth() {
     const user = getUser();
-    if (user && (window.location.pathname.endsWith('index.html') || window.location.pathname === '/')) {
-        if (user.role === 'staff') window.location.href = '/dashboard-staff.html';
-        if (user.role === 'student') {
-            showAlert('You are logged in as a student. Scan a QR code to mark attendance!', 'success');
-        }
+    // Redirect only Staff. Students do not log into the index page anymore.
+    if (user && user.role === 'staff' && (window.location.pathname.endsWith('index.html') || window.location.pathname === '/')) {
+        window.location.href = '/dashboard-staff.html';
     }
 }
 
-// Ensure protected pages have a token
-if (!window.location.pathname.endsWith('index.html') && !window.location.pathname.endsWith('scan.html') && window.location.pathname !== '/') {
-    if (!getToken()) {
+// Ensure protected pages have a token (staff only routes)
+if (window.location.pathname.endsWith('dashboard-staff.html') || window.location.pathname.endsWith('records.html')) {
+    if (!getToken() || getUser()?.role !== 'staff') {
         window.location.href = '/';
     }
 }
 
-// --- Auth Page Logic ---
+// --- Auth Page Logic (Staff Only) ---
 let isRegisterMode = false;
 
 window.toggleAuthMode = function() {
@@ -57,29 +55,19 @@ window.toggleAuthMode = function() {
     const switchBtn = document.getElementById('switchBtn');
 
     if (isRegisterMode) {
-        formTitle.textContent = "Create Account";
-        formSubtitle.textContent = "Join the Smart Attendance System";
+        formTitle.textContent = "Staff Registration";
+        formSubtitle.textContent = "Create an account to manage classes";
         submitBtn.textContent = "Register";
         registerFields.classList.remove('hidden');
         switchText.textContent = "Already have an account? ";
         switchBtn.textContent = "Login";
     } else {
-        formTitle.textContent = "Welcome Back";
-        formSubtitle.textContent = "Login to access the Smart Attendance System";
+        formTitle.textContent = "Staff Login";
+        formSubtitle.textContent = "Login to access the Staff Dashboard";
         submitBtn.textContent = "Login";
         registerFields.classList.add('hidden');
-        switchText.textContent = "Don't have an account? ";
+        switchText.textContent = "New Staff Member? ";
         switchBtn.textContent = "Register";
-    }
-}
-
-window.toggleRegisterNumber = function() {
-    const role = document.getElementById('role').value;
-    const regNoField = document.getElementById('regNoField');
-    if (role === 'staff') {
-        regNoField.classList.add('hidden');
-    } else {
-        regNoField.classList.remove('hidden');
     }
 }
 
@@ -90,15 +78,12 @@ if (authForm) {
         e.preventDefault();
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
+        const role = 'staff'; // Hardcoded for this page!
         
         try {
             if (isRegisterMode) {
                 const name = document.getElementById('name').value;
-                const role = document.getElementById('role').value;
-                const registerNumber = document.getElementById('registerNumber').value;
-                
                 const payload = { name, email, password, role };
-                if (role === 'student') payload.registerNumber = registerNumber;
 
                 const res = await fetch(`${API_BASE}/auth/register`, {
                     method: 'POST',
@@ -121,12 +106,7 @@ if (authForm) {
                 
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('user', JSON.stringify({ id: data._id, name: data.name, role: data.role }));
-                
-                if (data.role === 'staff') {
-                    window.location.href = '/dashboard-staff.html';
-                } else if (data.role === 'student') {
-                    showAlert('Logged in successfully. Use your phone to scan a QR code!', 'success');
-                }
+                window.location.href = '/dashboard-staff.html';
             }
         } catch (error) {
             showAlert(error.message, 'error');
@@ -188,6 +168,8 @@ async function fetchActiveSession() {
     const noSessionText = document.getElementById('noSessionText');
     const timerSpan = document.getElementById('timer');
 
+    if (!qrDisplay) return; // if not on staff dashboard
+
     try {
         const res = await fetch(`${API_BASE}/session/active`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
@@ -205,7 +187,6 @@ async function fetchActiveSession() {
 
             const expiryTime = new Date(activeSession.expiryTime).getTime();
             
-            // Clear any existing interval
             if(window.timerInterval) clearInterval(window.timerInterval);
 
             window.timerInterval = setInterval(() => {
@@ -216,7 +197,6 @@ async function fetchActiveSession() {
                     clearInterval(window.timerInterval);
                     timerSpan.textContent = "EXPIRED";
                     timerSpan.style.color = "var(--error-color)";
-                    // Auto-refresh session list
                     fetchActiveSession();
                 } else {
                     const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
@@ -261,10 +241,10 @@ async function loadRecords() {
             let statusColor = record.status === 'Present' ? 'var(--success-color)' : 'var(--error-color)';
 
             tr.innerHTML = `
-                <td>${record.studentId ? record.studentId.name : 'N/A'}</td>
-                <td>${record.studentId ? record.studentId.registerNumber : 'N/A'}</td>
+                <td>${record.name ? record.name : 'N/A'}</td>
+                <td>${record.rollNumber ? record.rollNumber : 'N/A'}</td>
                 <td style="color: ${statusColor}; font-weight: 500;">${record.status}</td>
-                <td>${record.distance != null ? Math.round(record.distance) + 'm' : 'N/A'}</td>
+                <td>${record.distance != null && record.distance !== 'N/A' ? Math.round(record.distance) + 'm' : 'N/A'}</td>
                 <td>${new Date(record.createdAt).toLocaleString()}</td>
             `;
             tbody.appendChild(tr);
@@ -275,30 +255,44 @@ async function loadRecords() {
 }
 
 window.exportCSV = async function() {
+    // Optionally fetch active/latest session data directly
     try {
         const res = await fetch(`${API_BASE}/attendance/export`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
-        if (!res.ok) throw new Error('Export failed');
+        if (!res.ok) throw new Error('Export failed. Ensure a session exists.');
         
         const blob = await res.blob();
+        if (blob.size === 0) {
+            showAlert('No data to export', 'error');
+            return;
+        }
+        
+        // Extract filename from headers if possible
+        let filename = 'Attendance_Report.csv';
+        const disposition = res.headers.get('Content-Disposition');
+        if (disposition && disposition.indexOf('attachment') !== -1) {
+            const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+            const matches = filenameRegex.exec(disposition);
+            if (matches != null && matches[1]) { 
+                filename = matches[1].replace(/['"]/g, '');
+            }
+        }
+        
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'attendance_records.csv';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
         window.URL.revokeObjectURL(url);
     } catch (error) {
-        showAlert('Error exporting CSV', 'error');
+        showAlert(error.message, 'error');
     }
 }
 
 // --- Student Scan Page Logic ---
-const locationStatus = document.getElementById('locationStatus');
-const markAttendanceBtn = document.getElementById('markAttendanceBtn');
-const loginRedirectBtn = document.getElementById('loginRedirectBtn');
 let studentLoc = null;
 
 if (window.location.pathname.endsWith('scan.html')) {
@@ -307,13 +301,41 @@ if (window.location.pathname.endsWith('scan.html')) {
     
     if (!sessionId) {
         document.getElementById('scanSubtitle').textContent = "Invalid QR code. No session ID provided in the URL.";
-        if(locationStatus) locationStatus.classList.add('hidden');
-    } else if (!getToken() || getUser()?.role !== 'student') {
-        document.getElementById('scanSubtitle').textContent = "You must be logged in as a student to mark attendance.";
-        if(locationStatus) locationStatus.classList.add('hidden');
-        if(loginRedirectBtn) loginRedirectBtn.classList.remove('hidden');
-    } else {
-        // Fetch location
+        const rs = document.getElementById('rollNumberSection');
+        if(rs) rs.classList.add('hidden');
+    }
+}
+
+window.verifyStudent = async function() {
+    const rollNumber = document.getElementById('rollNumberInput').value.trim();
+    if (!rollNumber) {
+        showAlert('Please enter your Roll Number', 'error');
+        return;
+    }
+    
+    try {
+        const res = await fetch(`${API_BASE}/students/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rollNumber })
+        });
+        
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        
+        // Store the short-lived token to mark attendance
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify({ name: data.name, rollNumber: data.rollNumber, role: 'student' }));
+        
+        // Proceed to UI
+        document.getElementById('rollNumberSection').classList.add('hidden');
+        document.getElementById('locationSection').classList.remove('hidden');
+        document.getElementById('studentGreeting').textContent = `Welcome, ${data.name}!`;
+        
+        // Fetch Location directly
+        const locationStatus = document.getElementById('locationStatus');
+        const markAttendanceBtn = document.getElementById('markAttendanceBtn');
+
         if ("geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition((position) => {
                 studentLoc = {
@@ -330,6 +352,8 @@ if (window.location.pathname.endsWith('scan.html')) {
         } else {
             locationStatus.innerHTML = `<p style="color: var(--error-color);">Geolocation is not supported by your browser.</p>`;
         }
+    } catch (error) {
+        showAlert(error.message, 'error');
     }
 }
 
@@ -339,6 +363,7 @@ window.markAttendance = async function() {
     
     if (!studentLoc || !sessionId) return;
     
+    const markAttendanceBtn = document.getElementById('markAttendanceBtn');
     markAttendanceBtn.disabled = true;
     markAttendanceBtn.textContent = 'Marking Check-In...';
     
@@ -363,7 +388,7 @@ window.markAttendance = async function() {
         }
         
         showAlert(`Attendance Marked! Distance: ${Math.round(data.distance)}m`, 'success');
-        locationStatus.innerHTML = `<p style="color: var(--success-color); font-weight: bold; font-size: 1.2rem; margin-top: 1rem;">✅ Attendance securely recorded.</p>`;
+        document.getElementById('locationStatus').innerHTML = `<p style="color: var(--success-color); font-weight: bold; font-size: 1.2rem; margin-top: 1rem;">✅ Attendance securely recorded.</p>`;
         markAttendanceBtn.classList.add('hidden');
     } catch (error) {
         showAlert(error.message, 'error');

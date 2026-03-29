@@ -1,9 +1,12 @@
 const mongoose = require('mongoose');
 
 const attendanceSchema = new mongoose.Schema({
-    studentId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+    rollNumber: {
+        type: String,
+        required: true
+    },
+    name: {
+        type: String,
         required: true
     },
     sessionId: {
@@ -26,6 +29,6 @@ const attendanceSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Prevent duplicate attendance for same student and session
-attendanceSchema.index({ studentId: 1, sessionId: 1 }, { unique: true });
+attendanceSchema.index({ rollNumber: 1, sessionId: 1 }, { unique: true });
 
 module.exports = mongoose.model('Attendance', attendanceSchema);
