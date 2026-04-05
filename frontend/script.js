@@ -223,7 +223,7 @@ if (recordsTable) {
 async function loadRecords() {
     const tbody = document.getElementById('recordsBody');
     try {
-        const res = await fetch(`${API_BASE}/attendance/records`, {
+        const res = await fetch(`${API_BASE}/attendance/summary`, {
             headers: { 'Authorization': `Bearer ${getToken()}` }
         });
         const data = await res.json();
@@ -231,21 +231,27 @@ async function loadRecords() {
         if (!res.ok) throw new Error(data.message || 'Failed to fetch');
         
         tbody.innerHTML = '';
-        if (data.length === 0) {
+        if (!data.summary || data.summary.length === 0) {
             tbody.innerHTML = '<tr><td colspan="5" class="text-center">No records found.</td></tr>';
             return;
         }
 
-        data.forEach(record => {
+        const sessionDateTxt = document.getElementById('sessionDateTxt');
+        if (sessionDateTxt && data.sessionCreatedAt) {
+            sessionDateTxt.innerHTML = `Session Date: <span style="color: var(--accent-color);">${new Date(data.sessionCreatedAt).toLocaleString()}</span>`;
+        }
+
+        data.summary.forEach(record => {
             const tr = document.createElement('tr');
             let statusColor = record.status === 'Present' ? 'var(--success-color)' : 'var(--error-color)';
-
+            if (record.status === 'Absent') statusColor = 'rgba(255,255,255,0.5)'; // grey out for absent
+            
             tr.innerHTML = `
                 <td>${record.name ? record.name : 'N/A'}</td>
                 <td>${record.rollNumber ? record.rollNumber : 'N/A'}</td>
                 <td style="color: ${statusColor}; font-weight: 500;">${record.status}</td>
-                <td>${record.distance != null && record.distance !== 'N/A' ? Math.round(record.distance) + 'm' : 'N/A'}</td>
-                <td>${new Date(record.createdAt).toLocaleString()}</td>
+                <td>${record.distance != null && record.distance !== 'N/A' ? Math.round(record.distance) + 'm' : '-'}</td>
+                <td>${record.scannedAt ? new Date(record.scannedAt).toLocaleTimeString() : '-'}</td>
             `;
             tbody.appendChild(tr);
         });

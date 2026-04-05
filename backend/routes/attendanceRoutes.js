@@ -77,6 +77,44 @@ router.get('/records', protect, staffOnly, async (req, res) => {
         res.status(500).json({ message: 'Server error fetching records' });
     }
 });
+// GET /api/attendance/summary
+// Private (Staff only)
+router.get('/summary', protect, staffOnly, async (req, res) => {
+    try {
+        const { sessionId } = req.query;
+        let session;
+        if (sessionId) {
+            session = await Session.findById(sessionId);
+        } else {
+            session = await Session.findOne().sort({ createdAt: -1 }); // getting latest
+        }
+        
+        if (!session) return res.status(404).json({ message: 'No session found' });
+
+        const allStudents = await StudentList.find().sort({ rollNumber: 1 });
+        const attendanceRecords = await Attendance.find({ sessionId: session._id });
+
+        const attMap = {};
+        attendanceRecords.forEach(r => attMap[r.rollNumber] = r);
+
+        const summary = allStudents.map(student => {
+            const record = attMap[student.rollNumber];
+            return {
+                rollNumber: student.rollNumber,
+                name: student.name,
+                status: record ? record.status : 'Absent',
+                distance: record?.distance != null ? record.distance : null,
+                scannedAt: record ? record.createdAt : null
+            };
+        });
+
+        res.json({ sessionCreatedAt: session.createdAt, summary });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error fetching summary' });
+    }
+});
+
 
 // GET /api/attendance/export
 // Private (Staff only)
