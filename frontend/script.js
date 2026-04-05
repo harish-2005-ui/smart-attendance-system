@@ -22,9 +22,11 @@ function getUser() {
 }
 
 function logout() {
+    const user = getUser();
+    const isStudent = user && user.role === 'student';
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    window.location.href = '/';
+    window.location.href = isStudent ? '/student-auth.html' : '/professor-auth.html';
 }
 
 function redirectIfAuth() {

@@ -172,6 +172,11 @@ th {
     font-size: 0.9rem;
 }
 
+tbody tr:hover {
+    background: rgba(88, 166, 255, 0.05);
+    transition: background 0.2s;
+}
+
 /* Auth toggler links */
 .auth-switch {
     text-align: center;

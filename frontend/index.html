@@ -5,25 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Attendance | Welcome</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-card {
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            max-width: 100%;
+        }
+        .portal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(88, 166, 255, 0.15);
+        }
+        .portal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        .portal-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+    </style>
 </head>
 <body>
-    <div style="text-align: center; margin-top: 4rem; max-width: 800px; padding: 2rem;">
+    <div style="text-align: center; width: 100%; padding: 2rem;">
         <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--accent-color);">Smart Attendance System</h1>
-        <p class="subtitle" style="font-size: 1.2rem; margin-bottom: 3rem;">Please select your portal to continue</p>
+        <p class="subtitle" style="font-size: 1.1rem; margin-bottom: 3rem;">Select your portal to continue</p>
         
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="portal-grid">
             <!-- Professor Portal Card -->
-            <div class="glass-panel" style="cursor: pointer; transition: transform 0.2s;" onclick="window.location.href='professor-auth.html'">
-                <div style="font-size: 4rem; margin-bottom: 1rem;">👨‍🏫</div>
-                <h3 style="margin-bottom: 0.5rem;">Professor Dashboard</h3>
-                <p class="subtitle" style="margin-bottom: 0;">Login with Admin User and Password to manage class attendance sessions.</p>
+            <div class="glass-panel portal-card" onclick="window.location.href='professor-auth.html'">
+                <div class="portal-emoji">👨‍🏫</div>
+                <h3 style="margin-bottom: 0.5rem;">Professor Portal</h3>
+                <p class="subtitle" style="margin-bottom: 0;">Login with your admin email &amp; password to manage attendance sessions.</p>
             </div>
 
             <!-- Student Portal Card -->
-            <div class="glass-panel" style="cursor: pointer; transition: transform 0.2s;" onclick="window.location.href='student-auth.html'">
-                <div style="font-size: 4rem; margin-bottom: 1rem;">🧑‍🎓</div>
-                <h3 style="margin-bottom: 0.5rem;">Student Dashboard</h3>
-                <p class="subtitle" style="margin-bottom: 0;">Enter with your Roll Number to view your personal attendance history.</p>
+            <div class="glass-panel portal-card" onclick="window.location.href='student-auth.html'">
+                <div class="portal-emoji">🧑‍🎓</div>
+                <h3 style="margin-bottom: 0.5rem;">Student Portal</h3>
+                <p class="subtitle" style="margin-bottom: 0;">Enter your Roll Number to view your personal attendance history.</p>
             </div>
         </div>
     </div>
