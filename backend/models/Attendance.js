@@ -25,6 +25,9 @@ const attendanceSchema = new mongoose.Schema({
         type: String,
         enum: ['Present', 'Invalid Location', 'Expired'],
         default: 'Present'
+    },
+    ipAddress: {
+        type: String
     }
 }, { timestamps: true });
 

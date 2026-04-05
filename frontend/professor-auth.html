@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance | Professor Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="glass-panel" id="authPanel">
+        <h2 id="formTitle">Professor Login</h2>
+        <p class="subtitle" id="formSubtitle">Login with your admin user details</p>
+        
+        <div id="alertBox" class="alert hidden"></div>
+
+        <form id="authForm">
+            <div id="registerFields" class="hidden">
+                <div class="form-group">
+                    <label for="name">Professor Name</label>
+                    <input type="text" id="name" placeholder="eg. Prof. John Doe">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Admin User (Email)</label>
+                <input type="email" id="email" required placeholder="admin@college.edu">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+
+            <!-- Hardcode hidden role as staff -->
+            <input type="hidden" id="role" value="staff">
+
+            <button type="submit" class="btn btn-primary" id="submitBtn">Login as Admin</button>
+        </form>
+
+        <div class="auth-switch">
+            <span id="switchText">New Staff Member? </span>
+            <a onclick="toggleAuthMode()" id="switchBtn" style="cursor: pointer; color: var(--accent-color);">Register</a>
+        </div>
+        
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="index.html" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">&larr; Back to Portal</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

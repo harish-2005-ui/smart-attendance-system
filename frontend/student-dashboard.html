@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Smart Attendance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="dashboard-container glass-panel">
+        <div class="top-bar">
+            <div>
+                <h2 style="text-align: left;">Student Dashboard</h2>
+                <p class="subtitle" style="text-align: left; margin-bottom: 0;" id="welcomeMsgStudent">Welcome, Student</p>
+            </div>
+            <div>
+                <button class="btn btn-secondary" style="width: auto;" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="alertBox" class="alert hidden"></div>
+
+        <div class="glass-panel" style="margin-top: 2rem; border: 1px solid rgba(255,255,255,0.05);">
+            <h3>My Attendance History</h3>
+            <p class="subtitle">A complete log of your recent check-ins.</p>
+            
+            <div class="table-container" style="margin-top: 1.5rem;">
+                <table id="studentRecordsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Distance</th>
+                            <th>Scan Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentRecordsBody">
+                        <tr><td colspan="4" class="text-center">Loading your records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

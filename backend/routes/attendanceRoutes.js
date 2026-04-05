@@ -40,6 +40,16 @@ router.post('/mark', protect, async (req, res) => {
             return res.status(400).json({ message: `You are too far from the classroom (${Math.round(distance)}m). Distance must be <= 20m.` });
         }
 
+        const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+
+        // Check for same IP device restriction
+        if (ipAddress !== 'unknown') {
+            const existingSubmit = await Attendance.findOne({ sessionId: session._id, ipAddress: ipAddress });
+            if (existingSubmit && existingSubmit.rollNumber !== req.user.rollNumber) {
+                return res.status(400).json({ message: 'A device with this network connection has already marked attendance for another student.' });
+            }
+        }
+
         // Create Attendance Entry
         try {
             const attendance = await Attendance.create({
@@ -48,7 +58,8 @@ router.post('/mark', protect, async (req, res) => {
                 sessionId: session._id,
                 studentLocation: { lat, lng },
                 distance: distance,
-                status: status
+                status: status,
+                ipAddress: ipAddress
             });
             res.status(201).json({ message: 'Attendance marked successfully', distance, attendance });
         } catch (err) {
@@ -75,6 +86,25 @@ router.get('/records', protect, staffOnly, async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error fetching records' });
+    }
+});
+
+// GET /api/attendance/my-records
+// Private (Student only)
+router.get('/my-records', protect, async (req, res) => {
+    try {
+        if (req.user.role !== 'student') {
+            return res.status(403).json({ message: 'Only students can view their personal records' });
+        }
+
+        const records = await Attendance.find({ rollNumber: req.user.rollNumber })
+            .populate('sessionId', 'createdAt')
+            .sort({ createdAt: -1 });
+
+        res.json(records);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error fetching personal records' });
     }
 });
 // GET /api/attendance/summary

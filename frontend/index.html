@@ -3,48 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Attendance | Staff Login</title>
+    <title>Smart Attendance | Welcome</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <div class="glass-panel" id="authPanel">
-        <h2 id="formTitle">Staff Login</h2>
-        <p class="subtitle" id="formSubtitle">Login to access the Staff Dashboard</p>
+    <div style="text-align: center; margin-top: 4rem; max-width: 800px; padding: 2rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--accent-color);">Smart Attendance System</h1>
+        <p class="subtitle" style="font-size: 1.2rem; margin-bottom: 3rem;">Please select your portal to continue</p>
         
-        <div id="alertBox" class="alert hidden"></div>
-
-        <form id="authForm">
-            <div id="registerFields" class="hidden">
-                <div class="form-group">
-                    <label for="name">Professor Name</label>
-                    <input type="text" id="name" placeholder="eg. Prof. John Doe">
-                </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Professor Portal Card -->
+            <div class="glass-panel" style="cursor: pointer; transition: transform 0.2s;" onclick="window.location.href='professor-auth.html'">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">👨‍🏫</div>
+                <h3 style="margin-bottom: 0.5rem;">Professor Dashboard</h3>
+                <p class="subtitle" style="margin-bottom: 0;">Login with Admin User and Password to manage class attendance sessions.</p>
             </div>
 
-            <div class="form-group">
-                <label for="email">Staff Email</label>
-                <input type="email" id="email" required placeholder="staff@college.edu">
+            <!-- Student Portal Card -->
+            <div class="glass-panel" style="cursor: pointer; transition: transform 0.2s;" onclick="window.location.href='student-auth.html'">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🧑‍🎓</div>
+                <h3 style="margin-bottom: 0.5rem;">Student Dashboard</h3>
+                <p class="subtitle" style="margin-bottom: 0;">Enter with your Roll Number to view your personal attendance history.</p>
             </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" required placeholder="••••••••">
-            </div>
-
-            <!-- Hardcode hidden role as staff -->
-            <input type="hidden" id="role" value="staff">
-
-            <button type="submit" class="btn" id="submitBtn">Login</button>
-        </form>
-
-        <div class="auth-switch">
-            <span id="switchText">New Staff Member? </span>
-            <a onclick="toggleAuthMode()" id="switchBtn">Register</a>
         </div>
     </div>
-
-    <!-- Script imports -->
-    <script src="script.js"></script>
 </body>
 </html>

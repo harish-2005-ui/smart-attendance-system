@@ -29,16 +29,27 @@ function logout() {
 
 function redirectIfAuth() {
     const user = getUser();
-    // Redirect only Staff. Students do not log into the index page anymore.
-    if (user && user.role === 'staff' && (window.location.pathname.endsWith('index.html') || window.location.pathname === '/')) {
-        window.location.href = '/dashboard-staff.html';
+    const path = window.location.pathname;
+    
+    if (user && (path.endsWith('index.html') || path === '/' || path.endsWith('professor-auth.html') || path.endsWith('student-auth.html'))) {
+        if (user.role === 'staff') {
+            window.location.href = '/dashboard-staff.html';
+        } else if (user.role === 'student') {
+            window.location.href = '/student-dashboard.html';
+        }
     }
 }
 
 // Ensure protected pages have a token (staff only routes)
 if (window.location.pathname.endsWith('dashboard-staff.html') || window.location.pathname.endsWith('records.html')) {
     if (!getToken() || getUser()?.role !== 'staff') {
-        window.location.href = '/';
+        window.location.href = '/professor-auth.html';
+    }
+}
+// Ensure protected pages have a token (student only routes)
+if (window.location.pathname.endsWith('student-dashboard.html')) {
+    if (!getToken() || getUser()?.role !== 'student') {
+        window.location.href = '/student-auth.html';
     }
 }
 
@@ -336,7 +347,7 @@ window.verifyStudent = async function() {
         // Proceed to UI
         document.getElementById('rollNumberSection').classList.add('hidden');
         document.getElementById('locationSection').classList.remove('hidden');
-        document.getElementById('studentGreeting').textContent = `Welcome, ${data.name}!`;
+        document.getElementById('studentGreeting').textContent = `Welcome, ${data.name} (${data.rollNumber})!`;
         
         // Fetch Location directly
         const locationStatus = document.getElementById('locationStatus');
@@ -400,5 +411,78 @@ window.markAttendance = async function() {
         showAlert(error.message, 'error');
         markAttendanceBtn.disabled = false;
         markAttendanceBtn.textContent = 'Try Again';
+    }
+}
+
+// --- Student Login Logic ---
+const studentAuthForm = document.getElementById('studentAuthForm');
+if (studentAuthForm) {
+    redirectIfAuth();
+    studentAuthForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rollNumber = document.getElementById('studentRoll').value.trim();
+        try {
+            const res = await fetch(`${API_BASE}/students/verify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rollNumber })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message);
+            
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify({ name: data.name, rollNumber: data.rollNumber, role: 'student' }));
+            window.location.href = '/student-dashboard.html';
+        } catch (error) {
+            showAlert(error.message, 'error');
+        }
+    });
+}
+
+// --- Student Dashboard Logic ---
+const studentRecordsTable = document.getElementById('studentRecordsTable');
+if (studentRecordsTable) {
+    const user = getUser();
+    if (user) document.getElementById('welcomeMsgStudent').textContent = `Welcome, ${user.name} (${user.rollNumber})`;
+    loadStudentRecords();
+}
+
+async function loadStudentRecords() {
+    const tbody = document.getElementById('studentRecordsBody');
+    try {
+        const res = await fetch(`${API_BASE}/attendance/my-records`, {
+            headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        
+        if (!res.ok) throw new Error(data.message || 'Failed to fetch');
+        
+        tbody.innerHTML = '';
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center">No attendance records found.</td></tr>';
+            return;
+        }
+
+        data.forEach(record => {
+            const tr = document.createElement('tr');
+            let statusColor = record.status === 'Present' ? 'var(--success-color)' : 'var(--error-color)';
+            
+            let sessionDate = "Unknown";
+            if(record.sessionId && record.sessionId.createdAt) {
+                sessionDate = new Date(record.sessionId.createdAt).toLocaleDateString();
+            } else {
+                sessionDate = new Date(record.createdAt).toLocaleDateString();
+            }
+
+            tr.innerHTML = `
+                <td>${sessionDate}</td>
+                <td style="color: ${statusColor}; font-weight: 500;">${record.status}</td>
+                <td>${record.distance != null ? Math.round(record.distance) + 'm' : '-'}</td>
+                <td>${new Date(record.createdAt).toLocaleTimeString()}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="color: var(--error-color);">${error.message}</td></tr>`;
     }
 }

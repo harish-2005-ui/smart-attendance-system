@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance | Student Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="glass-panel" id="authPanel">
+        <h2>Student Login</h2>
+        <p class="subtitle">Enter your Roll Number to access your dashboard</p>
+        
+        <div id="alertBox" class="alert hidden"></div>
+
+        <form id="studentAuthForm">
+            <div class="form-group">
+                <label for="studentRoll">Roll Number</label>
+                <input type="text" id="studentRoll" required placeholder="eg. 22P634" style="text-transform: uppercase;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="studentLoginBtn">Login</button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="index.html" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">&larr; Back to Portal</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
